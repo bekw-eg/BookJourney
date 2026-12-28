@@ -1,3 +1,4 @@
+import 'cover.dart';
 import 'package:flutter/material.dart';
 
 import 'storage.dart' if (dart.library.html) 'web_storage.dart' as storage;
@@ -51,15 +52,15 @@ class BookJourney extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           fontFamily: 'NotoSans',
-          colorScheme: ColorScheme.fromSeed(seedColor: _teal),
-          scaffoldBackgroundColor: const Color(0xfffaf7f0),
+          colorScheme: ColorScheme.fromSeed(seedColor: _purple),
+          scaffoldBackgroundColor: const Color(0xfffaf7ff),
         ),
         home: HomePage(initial: initial),
       );
 }
 
-const _teal = Color(0xff216052);
-const _ink = Color(0xff183d35);
+const _purple = Color(0xff6341ad);
+const _ink = Color(0xff302455);
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.initial = 0});
@@ -103,65 +104,118 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: _ink,
-        titleSpacing: 16,
-        centerTitle: false,
-        title: const Text('BookJourney',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-      ),
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          title: Row(children: [
+            Image.asset('assets/logo.png', width: 36, height: 36),
+            const SizedBox(width: 10),
+            const Text('BookJourney',
+                style: TextStyle(
+                    fontFamily: 'NotoSerif',
+                    fontSize: 22,
+                    letterSpacing: -.8,
+                    fontWeight: FontWeight.bold,
+                    color: _ink))
+          ])),
       body: SafeArea(
           child: Center(
               child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                       child: Column(children: [
-                        Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                                color: _ink,
-                                borderRadius: BorderRadius.circular(20)),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Кітап клубы',
-                                      style: TextStyle(
-                                          color: Color(0xfff6cd89),
-                                          fontWeight: FontWeight.bold)),
-                                  const SizedBox(height: 8),
-                                  Text(books[index].$1,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 23,
-                                          color: Colors.white)),
-                                  Text(books[index].$2,
-                                      style: const TextStyle(
-                                          color: Color(0xffd5e7dc))),
-                                  const SizedBox(height: 20),
-                                  Text('«${books[index].$3}»',
-                                      style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 17,
-                                          height: 1.5)),
-                                ])),
+                        ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: CustomPaint(
+                                painter: Cover(index),
+                                child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        19, 17, 19, 88),
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                const Text('КІТАП КЛУБЫ',
+                                                    style: TextStyle(
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        letterSpacing: 1.8,
+                                                        fontSize: 11)),
+                                                Text('0${index + 1}   /   05',
+                                                    style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 12))
+                                              ]),
+                                          const SizedBox(height: 10),
+                                          Text(books[index].$1,
+                                              style: const TextStyle(
+                                                  fontFamily: 'NotoSerif',
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 24,
+                                                  height: 1.2,
+                                                  color: Colors.white)),
+                                          const SizedBox(height: 5),
+                                          Text(books[index].$2,
+                                              style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14))
+                                        ])))),
                         Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               IconButton(
                                   tooltip: 'Алдыңғы кітап',
                                   onPressed: () => change(-1),
-                                  icon: const Icon(Icons.chevron_left)),
-                              Text('${index + 1} / ${books.length}'),
+                                  icon: const Icon(Icons.arrow_back_rounded,
+                                      color: _ink)),
+                              Row(
+                                  children: List.generate(
+                                      books.length,
+                                      (n) => Container(
+                                          width: n == index ? 20 : 6,
+                                          height: 6,
+                                          margin: const EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                              color: n == index
+                                                  ? _purple
+                                                  : const Color(0xffd5cae7),
+                                              borderRadius:
+                                                  BorderRadius.circular(5))))),
                               IconButton(
                                   tooltip: 'Келесі кітап',
                                   onPressed: () => change(1),
-                                  icon: const Icon(Icons.chevron_right))
+                                  icon: const Icon(Icons.arrow_forward_rounded,
+                                      color: _ink))
                             ]),
-                        Text(read ? 'Оқылды' : 'Әлі оқылмады',
+                        Text('«${books[index].$3}»',
+                            textAlign: TextAlign.center,
                             style: const TextStyle(
-                                color: _ink, fontWeight: FontWeight.bold)),
+                                fontFamily: 'NotoSerif',
+                                fontSize: 17,
+                                height: 1.4,
+                                fontWeight: FontWeight.bold,
+                                color: _ink)),
+                        const SizedBox(height: 14),
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                  read ? Icons.bookmark : Icons.bookmark_border,
+                                  size: 17,
+                                  color: _purple),
+                              const SizedBox(width: 5),
+                              Text(read ? 'Оқылды' : 'Әлі оқылмады',
+                                  style: const TextStyle(
+                                      color: _purple,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13))
+                            ]),
                         const SizedBox(height: 10),
                         Semantics(
                           button: true,
@@ -194,8 +248,8 @@ class _HomePageState extends State<HomePage> {
                                   duration: const Duration(milliseconds: 150),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      color: _teal,
-                                      borderRadius: BorderRadius.circular(12),
+                                      color: _purple,
+                                      borderRadius: BorderRadius.circular(28),
                                     ),
                                     child: Center(
                                       child: Text(
@@ -215,8 +269,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(height: 8),
                         Text('Басылды: $taps',
-                            style: const TextStyle(fontSize: 17, color: _ink)),
-                        const SizedBox(height: 24),
+                            style: const TextStyle(fontSize: 12, color: _ink)),
+                        const SizedBox(height: 16),
                         Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
@@ -233,14 +287,14 @@ class _HomePageState extends State<HomePage> {
                                     child: AnimatedContainer(
                                         duration:
                                             const Duration(milliseconds: 200),
-                                        height: 14,
+                                        height: 10,
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 2),
                                         decoration: BoxDecoration(
                                             borderRadius:
                                                 BorderRadius.circular(4),
                                             color: (mask & (1 << i)) != 0
-                                                ? _teal
-                                                : const Color(0xffdeded4)))))),
+                                                ? _purple
+                                                : const Color(0xffe6dff3)))))),
                       ]))))));
 }

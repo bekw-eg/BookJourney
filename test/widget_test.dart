@@ -20,10 +20,17 @@ void main() {
           ..addFont(rootBundle.load('assets/NotoSans-Regular.ttf'))
           ..addFont(rootBundle.load('assets/NotoSans-Bold.ttf')))
         .load();
+    await (FontLoader("NotoSerif")
+          ..addFont(rootBundle.load("assets/NotoSerif-Bold.ttf")))
+        .load();
     await (FontLoader('MaterialIcons')
           ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
         .load();
 
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.runAsync(() => precacheImage(
+        const AssetImage("assets/logo.png"),
+        tester.element(find.byType(ScaffoldMessenger))));
     final key = GlobalKey();
     await tester
         .pumpWidget(RepaintBoundary(key: key, child: const BookJourney()));
@@ -47,6 +54,7 @@ void main() {
       });
     }
 
+    await tester.pumpAndSettle();
     await shot('start', 0, 1);
     for (int i = 0; i < 10; i++) {
       final gesture = await tester.startGesture(point);
