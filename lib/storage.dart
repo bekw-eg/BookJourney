@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
 const channel = MethodChannel('book_journey/reading');
-Future<int> load() async => await channel.invokeMethod<int>('load') ?? 0;
-Future<void> save(int mask) => channel.invokeMethod<void>('save', mask);
+Future<int?> load(String name) => channel.invokeMethod<int>('load', name);
+Future<void> save(String name, int mask) =>
+    channel.invokeMethod<void>('save', {'name': name, 'mask': mask});

@@ -7,19 +7,56 @@ class JourneyIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    return Stack(fit: StackFit.expand, children: [
-      child,
-      IgnorePointer(
-          child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 2550),
-              builder: (_, t, __) => t == 1
-                  ? const SizedBox.shrink()
-                  : Opacity(
-                      opacity: 1 - const Interval(.84, 1).transform(t),
-                      child: CustomPaint(painter: JourneyFrame(t / .84)))))
-    ]);
+    return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 2650),
+        child: child,
+        builder: (_, t, home) {
+          if (t == 1) return home!;
+          final zoom =
+              const Interval(.48, .94, curve: Curves.easeInCubic).transform(t);
+          final reveal =
+              const Interval(.69, 1, curve: Curves.easeInOutCubic).transform(t);
+          return AbsorbPointer(
+              child: ClipRect(
+                  child: Stack(fit: StackFit.expand, children: [
+            Transform.scale(
+                scale: 1 + zoom * 10,
+                alignment: const Alignment(0, -.08),
+                child:
+                    CustomPaint(painter: JourneyFrame((t / .64).clamp(0, 1)))),
+            if (reveal > 0)
+              ClipPath(
+                  clipper: _Pages(reveal),
+                  child:
+                      Transform.scale(scale: .86 + .14 * reveal, child: home))
+          ])));
+        });
   }
+}
+
+class _Pages extends CustomClipper<Path> {
+  final double t;
+  _Pages(this.t);
+  @override
+  Path getClip(Size s) {
+    final x = s.width / 2,
+        y = s.height * .46,
+        w = x * t * 1.1,
+        h = s.height * .72 * t;
+    return Path()
+      ..moveTo(x, y - h * .8)
+      ..quadraticBezierTo(x + w * .35, y - h, x + w, y - h)
+      ..lineTo(x + w, y + h)
+      ..quadraticBezierTo(x + w * .4, y + h * .78, x, y + h)
+      ..quadraticBezierTo(x - w * .4, y + h * .78, x - w, y + h)
+      ..lineTo(x - w, y - h)
+      ..quadraticBezierTo(x - w * .35, y - h, x, y - h * .8)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_Pages old) => old.t != t;
 }
 
 class JourneyFrame extends CustomPainter {
@@ -170,7 +207,7 @@ class JourneyFrame extends CustomPainter {
                   fontWeight: FontWeight.bold,
                   fontSize: fs * unit,
                   letterSpacing: spacing * unit,
-                  color: color.withOpacity(a))),
+                  color: color.withOpacity(a * (1 - ease(.81, .97))))),
           textDirection: TextDirection.ltr)
         ..layout();
       tp.paint(

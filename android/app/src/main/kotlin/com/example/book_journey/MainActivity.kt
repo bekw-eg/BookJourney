@@ -12,9 +12,15 @@ class MainActivity : FlutterActivity() {
         MethodChannel(engine.dartExecutor.binaryMessenger, "book_journey/reading")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "load" -> result.success(prefs.getInt("mask", 0))
+                    "load" -> {
+                        val name = call.arguments as String
+                        val key = if (name.isEmpty()) "mask" else "mask:$name"
+                        result.success(if (prefs.contains(key)) prefs.getInt(key, 0) else null)
+                    }
                     "save" -> {
-                        prefs.edit().putInt("mask", call.arguments as Int).apply()
+                        val name = call.argument<String>("name")!!
+                        val key = if (name.isEmpty()) "mask" else "mask:$name"
+                        prefs.edit().putInt(key, call.argument<Int>("mask")!!).apply()
                         result.success(null)
                     }
                     else -> result.notImplemented()

@@ -4,16 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'storage.dart' if (dart.library.html) 'web_storage.dart' as storage;
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  int initial = 0;
-  try {
-    initial = await storage.load();
-  } catch (_) {
-    debugPrint('Оқу деректері ашылмады');
-  }
-  runApp(BookJourney(initial: initial));
-}
+part 'profile.dart';
+
+void main() => runApp(const BookJourney());
 
 const books = [
   (
@@ -44,8 +37,7 @@ const books = [
 ];
 
 class BookJourney extends StatelessWidget {
-  const BookJourney({super.key, this.initial = 0});
-  final int initial;
+  const BookJourney({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -56,7 +48,7 @@ class BookJourney extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: _purple),
           scaffoldBackgroundColor: const Color(0xfffaf7ff),
         ),
-        home: JourneyIntro(child: HomePage(initial: initial)),
+        home: const Profile(),
       );
 }
 
@@ -64,7 +56,8 @@ const _purple = Color(0xff6341ad);
 const _ink = Color(0xff302455);
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.initial = 0});
+  const HomePage({super.key, this.initial = 0, this.name = ''});
+  final String name;
   final int initial;
 
   @override
@@ -95,7 +88,7 @@ class _HomePageState extends State<HomePage> {
       taps++;
       mask ^= 1 << index;
     });
-    storage.save(mask).catchError((Object error) {
+    storage.save(widget.name, mask).catchError((Object error) {
       if (mounted)
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Өзгеріс сақталмады')));
@@ -105,18 +98,28 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
+          actions: [
+            IconButton(
+                tooltip: 'Шығу',
+                icon: const Icon(Icons.logout),
+                onPressed: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => const Profile())))
+          ],
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           title: Row(children: [
             Image.asset('assets/logo.png', width: 36, height: 36),
             const SizedBox(width: 10),
-            const Text('BookJourney',
-                style: TextStyle(
-                    fontFamily: 'NotoSerif',
-                    fontSize: 22,
-                    letterSpacing: -.8,
-                    fontWeight: FontWeight.bold,
-                    color: _ink))
+            const Flexible(
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('BookJourney',
+                        style: TextStyle(
+                            fontFamily: 'NotoSerif',
+                            fontSize: 22,
+                            letterSpacing: -.8,
+                            fontWeight: FontWeight.bold,
+                            color: _ink))))
           ])),
       body: SafeArea(
           child: Center(

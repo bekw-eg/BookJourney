@@ -1,7 +1,8 @@
 import 'dart:html' as html;
 
-Future<int> load() async =>
-    int.tryParse(html.window.localStorage['bookJourney'] ?? '') ?? 0;
-Future<void> save(int mask) async {
-  html.window.localStorage['bookJourney'] = mask.toString();
+String key(String name) => name.isEmpty ? 'bookJourney' : 'bookJourney:$name';
+Future<int?> load(String name) async =>
+    int.tryParse(html.window.localStorage[key(name)] ?? '');
+Future<void> save(String name, int mask) async {
+  html.window.localStorage[key(name)] = mask.toString();
 }

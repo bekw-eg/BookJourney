@@ -32,8 +32,10 @@ void main() {
         const AssetImage("assets/logo.png"),
         tester.element(find.byType(ScaffoldMessenger))));
     final key = GlobalKey();
-    await tester
-        .pumpWidget(RepaintBoundary(key: key, child: const BookJourney()));
+    await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+            theme: ThemeData(fontFamily: 'NotoSans'), home: const HomePage())));
     await tester.pumpAndSettle();
     final button = find.text('Оқыдым');
     final point = tester.getCenter(button);
