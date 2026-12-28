@@ -26,3 +26,14 @@ flutter test --dart-define=CAPTURE=true
 ```
 
 Тест экранның ені 320 пиксель болғанда орындалады. Басуды он рет тоқтатсаң, санауыш нөлде қалады. Батырманы бес рет толық бассаң, санауыш беске жетеді.
+
+## Қосымшаның ашылуы
+
+Кітап ашылып, күн шығады. Экранды бірден басуға болады. Құрылғыда анимация өшірілсе, кітаптар бірден көрінеді.
+
+Бес секундтық бейнені жасау үшін Flutter мен FFmpeg қажет. Уақытша файлға 1,25 ГБ бос орын керек.
+
+```sh
+flutter test --dart-define=VIDEO=true test/motion_test.dart
+ffmpeg -f rawvideo -pixel_format rgba -video_size 1080x1920 -framerate 30 -i motion.rgba -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart BookJourney-motion.mp4
+```

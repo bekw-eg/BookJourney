@@ -1,3 +1,4 @@
+import 'journey_intro.dart';
 import 'cover.dart';
 import 'package:flutter/material.dart';
 
@@ -55,7 +56,7 @@ class BookJourney extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: _purple),
           scaffoldBackgroundColor: const Color(0xfffaf7ff),
         ),
-        home: HomePage(initial: initial),
+        home: JourneyIntro(child: HomePage(initial: initial)),
       );
 }
 
