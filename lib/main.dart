@@ -1,3 +1,4 @@
+import 'books.dart';
 import 'journey_intro.dart';
 import 'cover.dart';
 import 'package:flutter/material.dart';
@@ -7,34 +8,6 @@ import 'storage.dart' if (dart.library.html) 'web_storage.dart' as storage;
 part 'profile.dart';
 
 void main() => runApp(const BookJourney());
-
-const books = [
-  (
-    'Қара сөздер',
-    'Абай Құнанбайұлы',
-    'Адам баласына адам баласының бәрі — дос.'
-  ),
-  (
-    'Кел, балалар, оқылық!',
-    'Ыбырай Алтынсарин',
-    'Оқысаңыз, балалар, шамнан шырақ жағылар.'
-  ),
-  (
-    'Мен жастарға сенемін',
-    'Мағжан Жұмабаев',
-    'Арыстандай айбатты, жолбарыстай қайратты.'
-  ),
-  (
-    'Ғылым таппай мақтанба',
-    'Абай Құнанбайұлы',
-    'Бес нәрседен қашық бол, бес нәрсеге асық бол.'
-  ),
-  (
-    'Адамдық борышың',
-    'Шәкәрім Құдайбердіұлы',
-    'Адамдық борышың — халқыңа еңбек қыл.'
-  ),
-];
 
 class BookJourney extends StatelessWidget {
   const BookJourney({super.key});
@@ -157,7 +130,7 @@ class _HomePageState extends State<HomePage> {
                                                         fontSize: 12))
                                               ]),
                                           const SizedBox(height: 10),
-                                          Text(books[index].$1,
+                                          Text(books[index].title,
                                               style: const TextStyle(
                                                   fontFamily: 'NotoSerif',
                                                   fontWeight: FontWeight.bold,
@@ -165,7 +138,7 @@ class _HomePageState extends State<HomePage> {
                                                   height: 1.2,
                                                   color: Colors.white)),
                                           const SizedBox(height: 5),
-                                          Text(books[index].$2,
+                                          Text(books[index].author,
                                               style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 14))
@@ -197,7 +170,7 @@ class _HomePageState extends State<HomePage> {
                                   icon: const Icon(Icons.arrow_forward_rounded,
                                       color: _ink))
                             ]),
-                        Text('«${books[index].$3}»',
+                        Text('«${books[index].quote}»',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                                 fontFamily: 'NotoSerif',
