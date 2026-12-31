@@ -1,3 +1,5 @@
+import 'books.dart';
+import 'style.dart';
 import 'package:flutter/material.dart';
 
 class Cover extends CustomPainter {
@@ -85,4 +87,90 @@ class Cover extends CustomPainter {
 
   @override
   bool shouldRepaint(Cover oldDelegate) => oldDelegate.index != index;
+}
+
+class BookCover extends StatelessWidget {
+  const BookCover(this.index, {super.key, required this.height});
+  final int index;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = books[index];
+    const corners = BorderRadius.horizontal(
+        left: Radius.circular(4), right: Radius.circular(10));
+    return Semantics(
+      label: '${book.title}, ${book.author}',
+      excludeSemantics: true,
+      child: Container(
+        width: height * 2 / 3,
+        height: height,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Color(Cover.colors[index][0]),
+          borderRadius: corners,
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x36201b3b),
+                offset: Offset(0, 12),
+                blurRadius: 16,
+                spreadRadius: -4),
+            BoxShadow(
+                color: Color(0x44201b3b), offset: Offset(0, 2), blurRadius: 4),
+          ],
+        ),
+        foregroundDecoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [
+          Color(0x66000000),
+          Color(0x29ffffff),
+          Color(0x08000000),
+          Color(0x47000000),
+          Colors.transparent
+        ], stops: [
+          0,
+          .017,
+          .04,
+          .05,
+          .07
+        ])),
+        child: FittedBox(
+            child: SizedBox(
+                width: 200,
+                height: 300,
+                child: Stack(fit: StackFit.expand, children: [
+                  if (book.id == wordsOfWisdom.id)
+                    Image.asset(steppe, fit: BoxFit.cover)
+                  else
+                    Transform.scale(
+                        alignment: Alignment.bottomCenter,
+                        scaleY: 1.6,
+                        scaleX: 1,
+                        child: CustomPaint(painter: Cover(index))),
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 27, 12, 0),
+                      child: Column(children: [
+                        Text(book.author.toUpperCase(),
+                            textScaler: TextScaler.noScaling,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xffffe7c5),
+                                letterSpacing: 1)),
+                        const SizedBox(height: 14),
+                        Text(book.title,
+                            textScaler: TextScaler.noScaling,
+                            textAlign: TextAlign.center,
+                            style: serif.copyWith(
+                                color: Colors.white,
+                                fontSize: index == 0 ? 26 : 22,
+                                letterSpacing: -.8)),
+                        const SizedBox(height: 14),
+                        const Icon(Icons.auto_awesome_rounded,
+                            color: Color(0xffffe7c5), size: 15),
+                      ])),
+                ]))),
+      ),
+    );
+  }
 }

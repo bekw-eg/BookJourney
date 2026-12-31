@@ -35,7 +35,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.runAsync(() => precacheImage(
-        const AssetImage('assets/logo.png'),
+        const AssetImage('assets/steppe.png'),
         tester.element(find.byType(ScaffoldMessenger))));
     await tester
         .pumpWidget(RepaintBoundary(key: key, child: const BookJourney()));

@@ -1,3 +1,4 @@
+import 'style.dart';
 import 'books.dart';
 import 'journey_intro.dart';
 import 'cover.dart';
@@ -16,17 +17,10 @@ class BookJourney extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'BookJourney',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          fontFamily: 'NotoSans',
-          colorScheme: ColorScheme.fromSeed(seedColor: _purple),
-          scaffoldBackgroundColor: const Color(0xfffaf7ff),
-        ),
+        theme: journeyTheme,
         home: const Profile(),
       );
 }
-
-const _purple = Color(0xff6341ad);
-const _ink = Color(0xff302455);
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.initial = 0, this.name = ''});
@@ -68,210 +62,155 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(
-          actions: [
-            IconButton(
-                tooltip: 'Шығу',
-                icon: const Icon(Icons.logout),
-                onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const Profile())))
-          ],
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          title: Row(children: [
-            Image.asset('assets/logo.png', width: 36, height: 36),
-            const SizedBox(width: 10),
-            const Flexible(
-                child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('BookJourney',
+  Widget _readingButton() => Semantics(
+        button: true,
+        child: SizedBox(
+          width: 206,
+          height: 56,
+          child: Listener(
+            onPointerDown: (_) {
+              cancelled = false;
+              setState(() => pressed = true);
+            },
+            onPointerMove: (event) {
+              if (!(Offset.zero & const Size(206, 56))
+                  .contains(event.localPosition)) {
+                cancel();
+              }
+            },
+            onPointerCancel: (_) => cancel(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) {
+                if (!cancelled) setState(() => pressed = true);
+              },
+              onTapUp: finish,
+              onTapCancel: cancel,
+              onPanStart: (_) => cancel(),
+              child: AnimatedScale(
+                scale: pressed ? 0.94 : 1,
+                duration: const Duration(milliseconds: 150),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tint,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Center(
+                    child: Text(read ? 'Белгіні алып тастау' : 'Оқыдым',
                         style: TextStyle(
-                            fontFamily: 'NotoSerif',
-                            fontSize: 22,
-                            letterSpacing: -.8,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: _ink))))
-          ])),
-      body: SafeArea(
-          child: Center(
-              child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                      child: Column(children: [
-                        ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: CustomPaint(
-                                painter: Cover(index),
-                                child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        19, 17, 19, 88),
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                const Text('КІТАП КЛУБЫ',
-                                                    style: TextStyle(
-                                                        color: Colors.white,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        letterSpacing: 1.8,
-                                                        fontSize: 11)),
-                                                Text('0${index + 1}   /   05',
-                                                    style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 12))
-                                              ]),
-                                          const SizedBox(height: 10),
-                                          Text(books[index].title,
-                                              style: const TextStyle(
-                                                  fontFamily: 'NotoSerif',
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 24,
-                                                  height: 1.2,
-                                                  color: Colors.white)),
-                                          const SizedBox(height: 5),
-                                          Text(books[index].author,
-                                              style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14))
-                                        ])))),
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              IconButton(
-                                  tooltip: 'Алдыңғы кітап',
-                                  onPressed: () => change(-1),
-                                  icon: const Icon(Icons.arrow_back_rounded,
-                                      color: _ink)),
-                              Row(
-                                  children: List.generate(
-                                      books.length,
-                                      (n) => Container(
-                                          width: n == index ? 20 : 6,
-                                          height: 6,
-                                          margin: const EdgeInsets.all(3),
-                                          decoration: BoxDecoration(
-                                              color: n == index
-                                                  ? _purple
-                                                  : const Color(0xffd5cae7),
-                                              borderRadius:
-                                                  BorderRadius.circular(5))))),
-                              IconButton(
-                                  tooltip: 'Келесі кітап',
-                                  onPressed: () => change(1),
-                                  icon: const Icon(Icons.arrow_forward_rounded,
-                                      color: _ink))
-                            ]),
-                        Text('«${books[index].quote}»',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontFamily: 'NotoSerif',
-                                fontSize: 17,
-                                height: 1.4,
-                                fontWeight: FontWeight.bold,
-                                color: _ink)),
-                        const SizedBox(height: 14),
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                  read ? Icons.bookmark : Icons.bookmark_border,
-                                  size: 17,
-                                  color: _purple),
-                              const SizedBox(width: 5),
-                              Text(read ? 'Оқылды' : 'Әлі оқылмады',
-                                  style: const TextStyle(
-                                      color: _purple,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13))
-                            ]),
-                        const SizedBox(height: 10),
-                        Semantics(
-                          button: true,
-                          child: SizedBox(
-                            width: 206,
-                            height: 56,
-                            child: Listener(
-                              onPointerDown: (_) {
-                                cancelled = false;
-                                setState(() => pressed = true);
-                              },
-                              onPointerMove: (event) {
-                                if (!(Offset.zero & const Size(206, 56))
-                                    .contains(event.localPosition)) {
-                                  cancel();
-                                }
-                              },
-                              onPointerCancel: (_) => cancel(),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTapDown: (_) {
-                                  if (!cancelled)
-                                    setState(() => pressed = true);
-                                },
-                                onTapUp: finish,
-                                onTapCancel: cancel,
-                                onPanStart: (_) => cancel(),
-                                child: AnimatedScale(
-                                  scale: pressed ? 0.94 : 1,
-                                  duration: const Duration(milliseconds: 150),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: _purple,
-                                      borderRadius: BorderRadius.circular(28),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                          read
-                                              ? 'Белгіні алып тастау'
-                                              : 'Оқыдым',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text('Басылды: $taps',
-                            style: const TextStyle(fontSize: 12, color: _ink)),
-                        const SizedBox(height: 16),
-                        Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                                'Оқылған кітаптар: $total / ${books.length}',
-                                style: const TextStyle(
-                                    color: _ink,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16))),
-                        const SizedBox(height: 10),
-                        Row(
-                            children: List.generate(
-                                books.length,
-                                (i) => Expanded(
-                                    child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        height: 10,
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 2),
-                                        decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                            color: (mask & (1 << i)) != 0
-                                                ? _purple
-                                                : const Color(0xffe6dff3)))))),
-                      ]))))));
+                            color: violet)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+  @override
+  Widget build(BuildContext context) {
+    final book = books[index];
+    final small = MediaQuery.sizeOf(context).height < 730;
+    final height = small ? 211.0 : 278.0;
+    return Scaffold(
+        body: SafeArea(
+      child: Center(
+          child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 490),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, small ? 10 : 20, 20, 20),
+          child: Column(children: [
+            Row(children: [
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text('BookJourney',
+                        style: label.copyWith(color: violet, fontSize: 13)),
+                    Text('Кітапхана',
+                        style:
+                            label.copyWith(fontSize: 32, letterSpacing: -1.4)),
+                  ])),
+              RoundButton(
+                  Icons.logout_rounded,
+                  'Шығу',
+                  () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => const Profile()))),
+            ]),
+            SizedBox(height: small ? 14 : 26),
+            GestureDetector(
+              onHorizontalDragEnd: (drag) {
+                final velocity = drag.primaryVelocity ?? 0;
+                if (velocity.abs() > 80) change(velocity < 0 ? 1 : -1);
+              },
+              child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    RoundButton(Icons.chevron_left_rounded, 'Алдыңғы кітап',
+                        () => change(-1)),
+                    Flexible(
+                        child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 260),
+                            child: BookCover(index,
+                                key: ValueKey(book.id), height: height))),
+                    RoundButton(Icons.chevron_right_rounded, 'Келесі кітап',
+                        () => change(1)),
+                  ]),
+            ),
+            const SizedBox(height: 22),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (int i = 0; i < books.length; i++)
+                AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: i == index ? 18 : 6,
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                        color: i == index ? violet : const Color(0xffcfcedb),
+                        borderRadius: BorderRadius.circular(4)))
+            ]),
+            SizedBox(height: small ? 12 : 20),
+            Text('«${book.quote}»',
+                textAlign: TextAlign.center,
+                style: serif.copyWith(fontSize: small ? 17 : 20)),
+            SizedBox(height: small ? 12 : 20),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(
+                  read ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  size: 17,
+                  color: violet),
+              const SizedBox(width: 4),
+              Flexible(
+                  child:
+                      Text(read ? 'Оқылды' : 'Әлі оқылмады', style: caption)),
+              const Text('   ·   ', style: caption),
+              Flexible(child: Text('Басылды: $taps', style: caption)),
+            ]),
+            const SizedBox(height: 8),
+            _readingButton(),
+            SizedBox(height: small ? 16 : 26),
+            Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Оқылған кітаптар: $total / ${books.length}',
+                    style: label)),
+            const SizedBox(height: 9),
+            Row(children: [
+              for (int i = 0; i < books.length; i++)
+                Expanded(
+                    child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        height: 7,
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(
+                            color: mask & (1 << i) != 0
+                                ? violet
+                                : const Color(0xffe3e1ee),
+                            borderRadius: BorderRadius.circular(4))))
+            ]),
+          ]),
+        ),
+      )),
+    ));
+  }
 }

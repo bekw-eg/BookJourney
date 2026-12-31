@@ -57,74 +57,123 @@ class _ProfileState extends State<Profile> {
   Widget build(BuildContext context) {
     final action = register ? 'Тіркелу' : 'Кіру';
     return Scaffold(
-        body: SafeArea(
-            child: Center(
-                child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(26),
-                    child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 360),
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Image.asset('assets/logo.png', width: 82, height: 82),
-                          const SizedBox(height: 14),
-                          const Text('BookJourney',
-                              style: TextStyle(
-                                  fontFamily: 'NotoSerif',
-                                  color: _ink,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 30)),
-                          const SizedBox(height: 6),
-                          Text(
-                              register
-                                  ? 'Кітап клубына қосыл!'
-                                  : 'Қайта келгеніңе қуаныштымыз!',
-                              style: const TextStyle(
-                                  color: _purple, fontSize: 16)),
-                          const SizedBox(height: 32),
-                          TextField(
-                              controller: controller,
-                              onChanged: (_) {
-                                if (error != null) setState(() => error = null);
-                              },
-                              enabled: !busy,
-                              maxLength: 30,
-                              onSubmitted: (_) => submit(),
-                              decoration: InputDecoration(
-                                  labelText: 'Атың',
+      body: Center(
+        child: SingleChildScrollView(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+                MediaQuery.sizeOf(context).width > 500 ? 34 : 0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  height: (MediaQuery.sizeOf(context).height - 362)
+                      .clamp(246.0, 540.0),
+                  decoration: const BoxDecoration(
+                    color: ink,
+                    image: DecorationImage(
+                        image: AssetImage(steppe),
+                        fit: BoxFit.cover,
+                        alignment: Alignment(0, .4)),
+                  ),
+                  child: Stack(children: [
+                    Align(
+                        alignment: Alignment.topCenter,
+                        child: SafeArea(
+                            bottom: false,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 32),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('BookJourney',
+                                        style: serif.copyWith(
+                                            fontSize: 36,
+                                            letterSpacing: -1.5,
+                                            color: Colors.white)),
+                                    const SizedBox(height: 8),
+                                    const Text('КІТАП КЛУБЫ',
+                                        style: TextStyle(
+                                            color: Color(0xffffddbc),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 3)),
+                                  ]),
+                            ))),
+                    const Align(
+                        alignment: Alignment.bottomCenter,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(30))),
+                          child: SizedBox(width: double.infinity, height: 28),
+                        )),
+                  ]),
+                ),
+                ColoredBox(
+                    color: Colors.white,
+                    child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(26, 2, 26, 30),
+                          child: Column(children: [
+                            Text(
+                                register
+                                    ? 'Кітап клубына қосыл!'
+                                    : 'Қайта келгеніңе қуаныштымыз!',
+                                textAlign: TextAlign.center,
+                                style: label.copyWith(
+                                    fontSize: 23, letterSpacing: -.8)),
+                            const SizedBox(height: 24),
+                            TextField(
+                                controller: controller,
+                                onChanged: (_) {
+                                  if (error != null)
+                                    setState(() => error = null);
+                                },
+                                enabled: !busy,
+                                maxLength: 30,
+                                onSubmitted: (_) => submit(),
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(
+                                      Icons.person_outline_rounded,
+                                      color: muted),
+                                  hintText: 'Атың',
                                   errorText: error,
                                   errorMaxLines: 2,
                                   counterText: '',
                                   filled: true,
-                                  fillColor: Colors.white,
+                                  fillColor: paper,
                                   border: OutlineInputBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(16)))),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: _purple,
-                                  minimumSize: const Size(double.infinity, 54)),
-                              onPressed: busy ? null : submit,
-                              child: Text(action,
-                                  style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold))),
-                          TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => setState(() {
-                                        register = !register;
-                                        error = null;
-                                      }),
-                              child: Text(register
-                                  ? 'Тіркелгенсің бе? Кіру'
-                                  : 'Жаңа профиль ашу')),
-                          const SizedBox(height: 16),
-                          const Text(
-                              'Профиль тек осы құрылғыда сақталады.\nКіру үшін атыңды жазсаң жеткілікті.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontSize: 12, color: Color(0xff625976)))
-                        ]))))));
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide.none),
+                                )),
+                            const SizedBox(height: 14),
+                            FilledButton(
+                                onPressed: busy ? null : submit,
+                                child: Text(action)),
+                            TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => setState(() {
+                                          register = !register;
+                                          error = null;
+                                        }),
+                                child: Text(register
+                                    ? 'Тіркелгенсің бе? Кіру'
+                                    : 'Жаңа профиль ашу')),
+                            const SizedBox(height: 14),
+                            const Text(
+                                'Профиль тек осы құрылғыда сақталады.\nКіру үшін атыңды жазсаң жеткілікті.',
+                                textAlign: TextAlign.center,
+                                style: caption)
+                          ]),
+                        )))
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
