@@ -56,18 +56,22 @@ class _ProfileState extends State<Profile> {
   @override
   Widget build(BuildContext context) {
     final action = register ? 'Тіркелу' : 'Кіру';
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width > 480;
     return Scaffold(
-      body: Center(
+      backgroundColor: wide ? paper : Colors.white,
+      body: Align(
+        alignment: wide ? Alignment.center : Alignment.topCenter,
         child: SingleChildScrollView(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-                MediaQuery.sizeOf(context).width > 500 ? 34 : 0),
+            borderRadius: BorderRadius.circular(wide ? 34 : 0),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Container(
-                  height: (MediaQuery.sizeOf(context).height - 362)
-                      .clamp(246.0, 540.0),
+                  height:
+                      (size.height - 316 - MediaQuery.paddingOf(context).bottom)
+                          .clamp(246.0, 540.0),
                   decoration: const BoxDecoration(
                     color: ink,
                     image: DecorationImage(

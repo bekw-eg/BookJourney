@@ -1,3 +1,5 @@
+import 'quiz.dart';
+import 'quiz_page.dart';
 import 'style.dart';
 import 'books.dart';
 import 'journey_intro.dart';
@@ -111,6 +113,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final book = books[index];
+    final quiz = quizzes[book.id];
     final small = MediaQuery.sizeOf(context).height < 730;
     final height = small ? 211.0 : 278.0;
     return Scaffold(
@@ -175,6 +178,34 @@ class _HomePageState extends State<HomePage> {
                 textAlign: TextAlign.center,
                 style: serif.copyWith(fontSize: small ? 17 : 20)),
             SizedBox(height: small ? 12 : 20),
+            if (quiz != null) ...[
+              FilledButton(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => QuizPage(quiz: quiz))),
+                child: Row(children: [
+                  const Icon(Icons.auto_stories_rounded, size: 25),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        const Text('Оқыған кітабыңды тексер',
+                            style: TextStyle(fontSize: 15, letterSpacing: -.3)),
+                        const SizedBox(height: 3),
+                        Text(
+                            '${quiz.chapter}  ·  ${quiz.questions.length} сұрақ',
+                            style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.normal)),
+                      ])),
+                  const Icon(Icons.chevron_right_rounded),
+                ]),
+              ),
+              SizedBox(height: small ? 12 : 20),
+            ],
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(
                   read ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
