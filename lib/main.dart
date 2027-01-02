@@ -1,3 +1,4 @@
+import 'exhibits.dart';
 import 'quiz.dart';
 import 'quiz_page.dart';
 import 'style.dart';
@@ -131,10 +132,27 @@ class _HomePageState extends State<HomePage> {
                       children: [
                     Text('BookJourney',
                         style: label.copyWith(color: violet, fontSize: 13)),
-                    Text('Кітапхана',
-                        style:
-                            label.copyWith(fontSize: 32, letterSpacing: -1.4)),
+                    FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Кітапхана',
+                            style: label.copyWith(
+                                fontSize: 32, letterSpacing: -1.4))),
                   ])),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => const ExhibitCatalog())),
+                style: TextButton.styleFrom(
+                  foregroundColor: violet,
+                  backgroundColor: tint,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                icon: const Icon(Icons.account_balance_rounded, size: 18),
+                label: const Text('Көрме',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
               RoundButton(
                   Icons.logout_rounded,
                   'Шығу',
